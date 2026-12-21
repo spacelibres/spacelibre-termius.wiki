@@ -25,4 +25,4 @@ Windows downloads currently lack an Authenticode publisher signature. Keep Smart
 - [Repository rules](https://github.com/spacelibres/spacelibre-termius/wiki/Repository-rules)
 - [Changelog](https://github.com/spacelibres/spacelibre-termius/wiki/Changelog)
 
-Source [v0.0.45](https://github.com/spacelibres/spacelibre-termius/tree/v0.0.45) · [Report an issue](https://github.com/spacelibres/spacelibre-termius/issues). Include the OS and version. Remove host details, credentials and private logs.
+Source [v0.0.46](https://github.com/spacelibres/spacelibre-termius/tree/v0.0.46) · [Report an issue](https://github.com/spacelibres/spacelibre-termius/issues). Include the OS and version. Remove host details, credentials and private logs.
