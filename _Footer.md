@@ -1,0 +1,1 @@
+[English](https://github.com/spacelibres/spacelibre-termius/wiki/Home) · [简体中文](https://github.com/spacelibres/spacelibre-termius/wiki/Home-zh-CN) · [Downloads / 下载](https://github.com/spacelibres/spacelibre-termius/releases/latest) · [Issues / 反馈](https://github.com/spacelibres/spacelibre-termius/issues)

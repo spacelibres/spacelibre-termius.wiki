@@ -1,0 +1,210 @@
+# Web gateway and mobile clients
+
+**English** · [简体中文](https://github.com/spacelibres/spacelibre-termius/wiki/Web-gateway-zh-CN) · [Wiki](https://github.com/spacelibres/spacelibre-termius/wiki) · [Downloads](https://github.com/spacelibres/spacelibre-termius/releases/latest)
+
+The Rust WebAssembly client manages sessions and messages in your browser. A native gateway serves the site, runs WebSockets and connects to targets using system OpenSSH. Place it on a machine that can reach your hosts. Modern browsers need WebAssembly and WebSocket support. The desktop app also works independently.
+
+Run `spacelibre-gateway --help` for syntax or `spacelibre-gateway --version` for the active version. See the [command and API reference](https://github.com/spacelibres/spacelibre-termius/wiki/Command-reference) and [update guide](https://github.com/spacelibres/spacelibre-termius/wiki/Updates). One-shot commands and the management menu do not start automatic downloads.
+
+## Local quick start
+
+1. Install OpenSSH Client on the gateway machine. On Windows, open **spacelibre SSH Web** in Start or run `spacelibre-gateway.exe` from the portable folder. On Ubuntu run `spacelibre-gateway`. On macOS run `"/Applications/spacelibre SSH.app/Contents/Helpers/spacelibre-gateway"`.
+2. Choose `1` to create an account. Use up to 64 lowercase letters, digits, underscores or hyphens. Save the access token immediately. It appears once. Give each person their own account.
+3. Choose `2` and enter the account, host ID, display name, address, SSH port and remote username. Each account needs unique host IDs such as `dev`. Press Enter for port 22. Check grants with `7`.
+4. Choose `3` and keep the window open. Visit the [local login page](http://127.0.0.1:8787) with your gateway account and token. Verify the SHA256 fingerprint separately with the server administrator before entering `yes` and the remote password. Stop and investigate unexpected changes.
+5. Sign out to close your terminals. In a separate management window, choose `4` to revoke a host, `5` to rotate the token or `6` to disable an account. Rotation reactivates a disabled account. Changes to grants end that account's current connections. Press Ctrl+C to stop the server.
+
+The installer leaves the gateway stopped. Protect its private directory so only administrators can access token digests, plaintext target lists and per-user known hosts. Windows defaults to `%LOCALAPPDATA%\spacelibre\gateway`. Linux and macOS use `~/.local/share/spacelibre/gateway`. Uninstalling preserves data. Use a private terminal and clear the scrollback after viewing tokens.
+
+## Remote access for multiple users
+
+Run under a dedicated low-privilege account. Replace the Linux examples with real domains, hostnames and users. Send individual tokens over a separate protected channel. Keep them out of URLs and scripts.
+
+```sh
+dir="$HOME/.local/share/spacelibre/gateway"
+spacelibre-gateway add-user "$dir" alice
+spacelibre-gateway grant "$dir" alice dev "Development" dev.example.org 22 maintainer
+spacelibre-gateway add-user "$dir" bob
+spacelibre-gateway grant "$dir" bob test "Testing" test.example.org 22 qa
+spacelibre-gateway serve "$dir" 8787 https://ssh.example.org
+```
+
+The gateway binds only to `127.0.0.1`. On the same machine, proxy a dedicated HTTPS site with a valid certificate. Preserve the browser Origin and allow the WebSocket upgrade on `/session`. Match the external scheme, hostname and non-default port exactly, without a path or trailing slash. A minimal Caddy configuration follows.
+
+```caddyfile
+ssh.example.org {
+    reverse_proxy 127.0.0.1:8787
+}
+```
+
+Use a second terminal to revoke grants, rotate lost tokens or disable accounts. Administrators should independently confirm key changes before maintaining known hosts.
+
+```sh
+dir="$HOME/.local/share/spacelibre/gateway"
+spacelibre-gateway revoke "$dir" alice dev
+spacelibre-gateway rotate "$dir" bob
+spacelibre-gateway disable "$dir" alice
+```
+
+## Access limits and trust
+
+- The gateway and HTTPS proxy can see terminal input and remote passwords. Use trusted administrators. SSH originates at the gateway. Grants limit the initial destination only. Use separate remote accounts and server-side controls to restrict shell activity.
+- Each account allows four browser connections with eight terminals each. The service allows 64 WebSockets in total. Sessions expire after 30 minutes without terminal input or qualifying interaction, or after eight hours. Output, heartbeat, team lists and vault refreshes do not reset the idle timer. Messages and frames are limited to 100,000 bytes. Authorization is rechecked about every three seconds. A disconnect closes terminals. Use a remote terminal multiplexer for long jobs.
+- Browsers support password and keyboard-interactive login, clipboard actions, case-sensitive and whole-word search, and ANSI export. Enter and Shift + Enter navigate results. Ctrl + Shift + M adds a mark. Ctrl + Shift + ↑ or ↓ navigates manual marks and OSC 133 A prompts. Use the search toolbar if the OS reserves a shortcut. Multiline paste needs confirmation. Plaintext exports may contain secrets.
+- Browser users cannot access the gateway's local shell, desktop vault, private keys, agent forwarding, tunnels, serial ports or SFTP. Gateway accounts are independent of OS accounts. Sharing and vaults are scoped to one gateway.
+- Desktop and web support 22 languages and 23 locales. The administrator menu is bilingual. System SSH prompts use the gateway language. Check HTTPS, origin validation, network restrictions, log redaction and revocation before deployment.
+
+## Teams and shared terminals
+
+Use menu `8` to change membership and `7` to list it. Sign in again after changes.
+
+```sh
+spacelibre-gateway team "$dir" alice ops write
+spacelibre-gateway team "$dir" bob ops read
+spacelibre-gateway team "$dir" charlie ops write
+spacelibre-gateway team "$dir" charlie ops remove
+```
+
+A writer can sign into SSH, open **Collaboration** and select a team. Sharing starts view-only. Enabling shared input allows other writers to type **as the owner's SSH identity**. Each participant also needs an individual grant for the same address, port and remote username. Host IDs may differ. Readers can watch and cannot initiate sharing or type. Participants see new output only. The owner controls dimensions, which can affect full-screen programs on other screens.
+
+End sharing before entering passwords, viewing sensitive files or handing off an identity. Closing the original tab, losing the owner connection or revoking the owner's grant ends sharing. Rooms exist only in one running gateway process.
+
+## Personal and team vaults
+
+1. Open the shield after login and select a personal or team vault. Administrators set read or write access via the menu. Host and vault permissions are separate. Team membership grants access to all entries in the team vault.
+2. Save the browser-generated 32-byte random key in a password manager before the first write. Confirm that you saved it, enter a title and text, then save. To share a log, use **Archive to vault**, select the team, unlock, review and redact before saving. Recording is manual. Plaintext JSON is limited to 60 KiB per vault.
+3. On another device, use the same gateway and vault and supply the key. Distribute team keys separately. The gateway receives no key and cannot recover it. Closing the panel requires another unlock.
+4. The browser refreshes every five seconds when idle. A stale version is rejected. Keep your edits elsewhere, refresh, unlock, merge and save. Closing, switching vaults or signing out discards unsaved edits.
+
+Web Crypto uses AES-256-GCM with the vault ID and version bound to each write and a fresh 12-byte random IV. Administrators see membership, access times, size and version. Users must trust their devices and the service delivering client code. This design does not protect against rollback, malicious frontend changes or copies already downloaded. Removing a member cannot revoke a copied key. For rotation, create a new team with the remaining users and save selected data in a new vault. Local desktop vaults and SSH credentials stay on the desktop.
+
+## TOTP, proxy sign-in and audit
+
+- In a protected local terminal use `9` or `spacelibre-gateway totp-enable "$dir" alice`. Import the private otpauth URI into an authenticator. Login uses six digits, the current 30-second interval and at most five attempts per interval. A successful code cannot be reused. Synchronize clocks. If a device is lost, the administrator can disable via `10` and enroll again. Protect the account file containing the recoverable seed.
+- Use `11`, `spacelibre-gateway audit "$dir"` or `spacelibre-gateway audit "$dir" alice` for global or actor-specific history. Administrative actions use `@admin`. The private `audit.jsonl` contains Unix seconds, actor, operation and resource for sign-in, grants, terminal requests, sharing, API and vault access. A request does not prove successful remote authentication. Terminal text, tokens and keys are excluded. Storage administrators can change the file. Arrange separate rotation and archival.
+- For a trusted external SAML service provider, use a dedicated HTTPS origin. In `sso.json` set `proxy_secret` to an independent random secret of at least 32 characters and `domains` to an exact allowlist such as `["example.org"]`. Run `spacelibre-gateway sso-link "$dir" alice alice@example.org`. This disables token sign-in for the linked account. After proxy authentication enter the account and any TOTP, leaving the token blank. Use `sso-unlink` and rotate the token to revert.
+- The proxy must verify SAML signatures, recipient, time, replay protection and email ownership. Strip client-supplied `X-Spacelibre-Proxy` and `X-Spacelibre-Email`. Inject the secret and verified address only into authenticated WebSocket upgrades and API requests. Never expose the secret to browsers or logs. A basic reverse proxy alone is insufficient. Revoke or disconnect existing sessions after IdP logout.
+
+## Direct SAML 2.0 login
+
+The gateway can act as a service provider using SP-initiated HTTP-Redirect and HTTP-POST responses. This mode excludes proxy identity mapping. Start on a test site and retain local administrative access.
+
+1. Set a dedicated HTTPS origin. Place `saml.json` such as `{"issuer":"https://idp.example.org/metadata","domains":["example.org"]}` and administrator-controlled IdP metadata `idp.xml` in the private directory. Independently check the entity ID, login URL and signing certificate. The local metadata file is the trust anchor. The gateway neither downloads trusted metadata automatically nor verifies the signature of this file. Recheck and replace it on certificate rotation and restart.
+2. For SP credentials place matching PEM files `sp.crt` and `sp.key` there. Keep the key private. Import `https://ssh.example.org/saml/metadata` into the IdP and use that URL as the SP entity ID. Set `https://ssh.example.org/saml/acs` as the reply URL. Sign the response or assertion. Use a unique verified employee email as NameID. The form limit is 512 KiB. Exclude response bodies and cookies from logs.
+3. Link an existing account with `spacelibre-gateway sso-link "$dir" alice alice@example.org`. Choose SAML SSO, authenticate and submit the local account and any TOTP within two minutes. Redirect requests last five minutes. Each ticket permits one attempt. Use a system browser on mobile.
+4. [saml-rs](https://docs.rs/saml-rs/0.10.0/saml_rs/) verifies responses. Requests, tickets and replay state stay in one process. Route all steps to that process. Active sessions follow local grants, IdP expiration and gateway limits. Signing out of the terminal leaves the IdP session active. There is no IdP-initiated single logout or SCIM provisioning. Revoke departing users at the gateway too.
+
+## API Bridge and Ansible
+
+POST JSON to `/api/v1/hosts` or `/api/v1/inventory` with `account`, `token` and optionally `otp`. Responses contain accessible targets with SSH username and port. These read-only APIs accept trusted proxy SSO but cannot consume browser SAML tickets. Limit requests to 4096 bytes. Keep credentials out of URLs, scripts and logs.
+
+Administrators can use `spacelibre-gateway inventory "$dir" alice > inventory.json` to produce dynamic inventory output. Ansible uses SSH credentials from its control node. Protect the exported host list.
+
+For direct inventory calls set `SPACELIBRE_API_URL` to a bare HTTPS origin (local tests allow `http://127.0.0.1:8787`), `SPACELIBRE_ACCOUNT`, `SPACELIBRE_TOKEN` and, when required, `SPACELIBRE_OTP`. Inject secrets at runtime. Each TOTP permits one request, making this mode unsuitable for unattended jobs with TOTP.
+
+```sh
+spacelibre-gateway --list
+spacelibre-gateway --host ssh_dev
+ansible-inventory -i /usr/bin/spacelibre-gateway --list
+```
+
+## Mobile clients
+
+Deploy a reachable HTTPS gateway first. Mobile clients run the same Rust WASM app with touch arrows, Tab, Esc and Ctrl+C. Only use a trusted gateway. It can see input and output and runs the SSH process. Screen locking, switching apps or OS eviction can break connections.
+
+- Android 10+ needs a current system WebView and the `*-android-preview.apk` from Releases. Each preview uses a temporary signing identity. Back up vault keys before removing a previous preview if signatures differ.
+- Android, iPhone and iPad can use a browser or Home Screen shortcut. Use the browser for external identity redirects.
+- On Apple Silicon with Xcode and an iOS 16+ simulator, extract `*-ios-simulator-arm64.zip` and run `xcrun simctl install booted Spacelibre.app` then `xcrun simctl launch booted cn.spacelibre.ssh.preview`. This build cannot run on a physical iPhone. Store and TestFlight distribution are unavailable.
+
+Enter an origin such as `https://ssh.example.org`. Use an ASCII hostname or IPv4 address, optional HTTPS port and a device-trusted certificate. Serve from the root. Omit credentials, paths, query strings and fragments. Check the hostname at the top. Save edits before pressing × to disconnect. Cross-site redirects and downloads are restricted. Archive a redacted log to an encrypted vault for desktop access.
+
+Use `npm ci` and `node tests/mobile.mjs` in the repository root for Chrome locale tests. After building the gateway and launcher, run `node tests/mobile-https.mjs` with OpenSSL for HTTPS, WSS and vault tests. Android uses JDK 17, SDK 35 and Build Tools 35.0.0 with `bash mobile/android/build.sh`. On an Apple Silicon Mac with Xcode use `bash mobile/ios/build.sh`.
+
+## Optional services
+
+Run management commands locally on the gateway machine. Supply credentials only to the processes that need them. Keep cloud management keys out of the long-running `serve` environment. In the examples, `"$dir"` is the private directory. Replace accounts, hosts, domains and plans. Check changes in a test environment before granting production access.
+
+### Cloud hosts
+
+- With a read-only `DIGITALOCEAN_TOKEN` run `spacelibre-gateway do-list "$dir"` to list [Droplets](https://docs.digitalocean.com/reference/api/reference/droplets/) with public IPv4 addresses. Up to 100 pages are read. Use `spacelibre-gateway do-grant "$dir" alice do-12345 operator` to recheck and grant one instance. No bulk import or cloud-side changes occur.
+- For AWS use [EC2 describe-instances](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-instances.html) JSON from a trusted administrator, up to 16 MiB. Run `spacelibre-gateway aws-list "$dir" ec2.json` then `spacelibre-gateway aws-grant "$dir" ec2.json alice i-0123456789abcdef0 operator` for a running instance. Public IPv4 takes priority over private IPv4. Check reachability.
+- These single-host imports use addresses and labels with port 22. Duplicate IDs are rejected. Verify changed addresses, revoke old grants and regrant. Verify the SSH fingerprint independently on first connection.
+
+### Multi-cloud synchronization
+
+On the gateway machine sign in to the official [AWS](https://docs.aws.amazon.com/cli/latest/reference/ec2/describe-instances.html), [Azure](https://learn.microsoft.com/en-us/cli/azure/vm) or [Google Cloud](https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/list) CLI. Keep the account, region and project fixed. DigitalOcean uses a read-only token. Provider names are `aws`, `azure`, `gcp` and `do`.
+
+```sh
+spacelibre-gateway cloud-list "$dir" aws
+spacelibre-gateway cloud-plan "$dir" aws alice operator i-abcdef,i-123456
+spacelibre-gateway cloud-sync "$dir" aws alice operator i-abcdef,i-123456
+spacelibre-gateway cloud-watch "$dir" aws alice operator i-abcdef,i-123456
+```
+
+List shows IDs, names and addresses. Plan previews changes without writing. Sync updates managed addresses for an account and provider, revokes stopped or unselected managed hosts, and preserves manual grants. Passing `-` clears managed hosts for that provider. Watch runs immediately and every five minutes until stopped. Failed queries preserve previous grants. A successful empty result revokes the corresponding managed access. Adjust the watcher before revoking individual hosts to prevent re-granting them. Grant changes disconnect active users. Verify changed fingerprints.
+
+An optional final argument reads a trusted local snapshot in the format of `aws ec2 describe-instances --output json`, `az vm list --show-details --output json`, `gcloud compute instances list --format=json` or a response with a `droplets` array. Snapshots are static.
+
+### Vanta and local AI
+
+Set `VANTA_ACCESS_TOKEN` or supply `VANTA_CLIENT_ID` and `VANTA_CLIENT_SECRET` for per-command [OAuth access](https://developer.vanta.com/docs/quickstart/manage-vanta). Reads need `vanta-api.all:read`. Evidence submission also needs `vanta-api.all:write` and `vanta-api.documents:upload`.
+
+- Use `vanta-tests "$dir"` and `vanta-report "$dir"` to page through [pending tests and failures](https://developer.vanta.com/docs/guides/query-test-results-and-filter-for-failing-resources). Lists exceeding 100 pages fail.
+- List documents with `vanta-documents "$dir"`. Review the last 24 hours with `vanta-summary "$dir"`. Counts exclude accounts, hosts and commands.
+- Following the [evidence workflow](https://developer.vanta.com/docs/guides/upload-a-document), use `spacelibre-gateway vanta-upload "$dir" DOCUMENT_ID --summary` to upload a fresh summary draft. Alternatively supply a reviewed PDF, JSON, CSV or PNG up to 16 MiB. Confirm permission to share. Submit separately with `spacelibre-gateway vanta-submit "$dir" DOCUMENT_ID`. This changes the actual tenant and performs no remediation.
+
+`spacelibre-gateway ai "$dir" MODEL < question.txt` sends up to 16 KiB from standard input to an installed local [Ollama](https://docs.ollama.com/api/generate) model on loopback port 11434. In PowerShell use `Get-Content -Raw question.txt | spacelibre-gateway ai $dir MODEL`. The command prints the answer without reading terminals, vaults or tickets or executing generated commands. Remove secrets first.
+
+### Terminal AI assistant
+
+Create `ai.json` in the private directory, for example `{"provider":"ollama","model":"local-model","accounts":["alice"],"daily_limit":20}`. After sign-in, open AI from the host sidebar. Type a question or explicitly copy selected terminal text to a draft. Review, redact and confirm the model before sending. No automatic screen capture, vault access or command execution occurs. Responses are plain text. Closing the panel clears the local draft and answer. Sent requests cannot be recalled.
+
+- Local [Ollama](https://docs.ollama.com/api/generate) uses loopback, default port 11434. Use numeric `port` to change it and select an installed trusted model.
+- For cloud processing choose `openai`, an authorized text model and `OPENAI_API_KEY` in the gateway process's secret environment. The draft goes to the [Responses API](https://developers.openai.com/api/docs/guides/text) with `store=false`. Check provider retention, compliance and costs. Unlisted accounts have no access.
+- Set `daily_limit` from 1 to 10,000 per account and UTC day. A failed model request still counts after charging quota. Questions are limited to 16 KiB and answers to 32 KiB. Up to four requests run concurrently without blocking terminal traffic. Audit entries contain account and provider only. Sign in again after model or access changes.
+
+### Subscriptions
+
+Subscriptions are optional. Use test keys and test price IDs in test mode. Set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID` and `SPACELIBRE_RETURN_URL` (your HTTPS return page) for administration. **Live checkout can create a real subscription and incur charges.** Check pricing, taxes, refunds, renewals and cancellation before launch.
+
+1. `spacelibre-gateway billing-require "$dir" alice` suspends access and issues a new binding code. Apply only to intended accounts. For existing subscriptions migrate by manual sync first.
+2. Configure [Stripe snapshot events](https://docs.stripe.com/billing/subscriptions/webhooks) at the HTTPS endpoint `/api/v1/stripe/webhook` for `customer.subscription.created`, `updated`, `deleted`, `paused` and `resumed`. Preserve the raw body and Stripe-Signature. Give the listener a separate `STRIPE_WEBHOOK_SECRET`, `STRIPE_WEBHOOK_MODE` set to `test` or `live`, and the same `STRIPE_PRICE_ID`. Keep the payment API secret out of that process. Restart with an external HTTPS origin. The gateway checks [signatures](https://docs.stripe.com/webhooks), a five-minute window, mode, account, binding code, subscription and customer. Older events are ignored. Same-second conflicts favor suspension. Later events cannot restore a canceled subscription.
+3. Run `spacelibre-gateway checkout "$dir" alice` to create a [hosted checkout](https://docs.stripe.com/api/checkout/sessions/create). Give the URL only to the intended user. Repeated calls may create multiple sessions. Matching active or trialing subscriptions update expiration through callbacks. Paused, overdue or canceled access ends at the next authorization check.
+4. Run `spacelibre-gateway billing-sync "$dir" alice sub_XXXXXXXX` to bind or reconcile an existing subscription. After binding, `billing-watch "$dir" alice` checks hourly until stopped. Network failures do not extend access. Reconcile missing events and conflicting timestamps manually.
+5. Configure the [customer portal](https://docs.stripe.com/api/customer_portal/sessions/create). Use `billing-portal "$dir" alice` for a short-lived link for the verified customer only. Stripe settings control available actions, including payment methods, invoices and cancellation. Merchants remain responsible for payments, taxes, refunds and support.
+6. `billing-reset "$dir" alice` clears the local binding while keeping the account suspended. `billing-off "$dir" alice` removes the local requirement. Neither cancels Stripe charges. Handle the original subscription at Stripe first.
+
+### Support queue
+
+Users can create P1, P2 and P3 tickets, follow up, close or reopen them. Users see their own tickets. Administrators and authorized agents see the entire queue. Text is readable in the private directory. Exclude passwords, keys and payment details. Each account may have eight open tickets and 100 retained records, pruning oldest closed tickets first. Each ticket holds 64 follow-ups and replies totaling at most 32 KiB. Upgrades preserve the last known legacy reply. Missing history cannot be recovered.
+
+```sh
+spacelibre-gateway support-agent "$dir" bob on
+spacelibre-gateway support-queue "$dir" 0
+spacelibre-gateway ticket-assign "$dir" alice 1 bob
+spacelibre-gateway tickets "$dir" alice
+spacelibre-gateway ticket-reply "$dir" alice 1 < reply.txt
+spacelibre-gateway ticket-close "$dir" alice 1
+spacelibre-gateway ticket-reopen "$dir" alice 1
+spacelibre-gateway support-alerts "$dir"
+```
+
+Agent privileges cover the gateway. Grant sparingly. Sign in again to claim, reply, requeue or close. Administrators use `ticket-assign` with an agent name or `-` to unassign. Revoke with `support-agent "$dir" bob off` and reassign pending work. Each page has six tickets sorted by reply deadline. Refresh to see changes.
+
+Default response targets are 60, 480 and 1440 elapsed minutes. Override with `support.json` such as `[30,240,720]` in the private directory, each value from 1 to 43,200 minutes. Changes affect new timers. Replies pause a timer. Follow-up or reopening restarts it. Further messages do not postpone an existing deadline. Targets are internal. The project supplies neither support staff nor a contractual SLA.
+
+Outbound alerts are off by default. Preview overdue tickets with `support-alerts`. Give a separate notification process `SPACELIBRE_SUPPORT_URL` and a `SPACELIBRE_SUPPORT_TOKEN` of at least 24 characters. Use `support-notify "$dir"` for one HTTPS POST round or `support-watch "$dir"` for checks every minute. Bearer-authenticated requests include the event, owner, ID, priority, assignee and due time. Ticket bodies are excluded. Successful alerts are marked sent. The watcher retries failures. Use one process, deduplicate by owner, ID and due time, and stop the process to stop alerts.
+
+## Development and testing
+
+Use Node.js 24, stable Rust and the locked wasm-bindgen CLI version in the repository root.
+
+```sh
+npm ci
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.129 --locked
+npm run gateway
+npm run test:web
+```
+
+The build embeds `web/dist` into `web/target/release/spacelibre-gateway` (with `.exe` on Windows). Static hosting alone cannot provide SSH. Tests use Chrome, Python, Paramiko, temporary directories and a loopback SSH fixture. They compare the binary's help and version with the documentation.

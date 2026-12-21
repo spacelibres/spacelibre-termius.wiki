@@ -1,0 +1,64 @@
+# Automatic updates and recovery
+
+**English** · [简体中文](https://github.com/spacelibres/spacelibre-termius/wiki/Updates-zh-CN) · [Wiki](https://github.com/spacelibres/spacelibre-termius/wiki) · [Downloads](https://github.com/spacelibres/spacelibre-termius/releases/latest)
+
+## Update a desktop client
+
+Since v0.0.29, release builds and the gateway service check GitHub at startup and about every 15 minutes. Programs running under one OS account share the cache, preference and recent check results. Use **Settings → Software updates** to check now or stop automatic downloads. A manual check can still download and trigger an idle restart. A prepared version can activate on the next launch.
+
+From **v0.0.34**, the desktop checks every two seconds for a prepared update. Close all tabs (including disconnected ones), SFTP and editors, save changes, clear search and Quick Connect, unlock the application and leave it idle for at least three seconds. Clicking, typing and scrolling reset the timer. Save errors, outstanding requests, Windows Hello and active connections delay restart. When automatic downloads are off, an update prepared by another process will not restart this window automatically.
+
+The launcher rechecks the signature, version and files and probes the new desktop. The request contains only a version number. The new window waits up to 15 seconds for the old lock. If validation, probing or spawning fails, the old window stays open. Try a manual check or reopen from the original shortcut. A running v0.0.29–v0.0.33 client needs one exit and relaunch.
+
+Administrators schedule gateway restarts to protect other users. Reopen the browser or mobile client to load the new WASM. The browser cannot update the server. Native mobile launchers follow their own distribution channels.
+
+## First install and older releases
+
+- **Windows x64** users can get `*-windows-x64-setup.exe` and `*-windows-x64.zip` from [Releases](https://github.com/spacelibres/spacelibre-termius/releases/latest) from v0.0.36 onward. Read the [Windows signature and checksum guide](https://github.com/spacelibres/spacelibre-termius/wiki/Windows-signing#first-download). Leave `.update`, `.signed` and `.json` to the updater.
+- The historical v0.0.29 downloads and Windows binaries in `in-app-only` and `windows-unsigned` releases have no Authenticode publisher signature. Keep SmartScreen enabled. If Windows reports an unknown publisher, choose **Don't run**. Wait for a trusted helper when required. The helper recognizes official installed and portable v0.0.17, v0.0.18, v0.0.19, v0.0.23 and v0.0.28. From v0.0.29 onward use in-app updates.
+- Older macOS and Linux versions without the updater need one installation of an update-capable release. Continue using the original app or command. Package managers and Windows uninstall records can retain the original version. Check the running version instead.
+
+## Gateway commands and recovery
+
+Run as the service account. Only the desktop and `serve` start automatic checks. Account administration commands do not initiate downloads.
+
+| Command | Effect |
+| --- | --- |
+| `spacelibre-gateway --version` | Print the active version |
+| `spacelibre-gateway --update-status` | Inspect the last check |
+| `spacelibre-gateway --check-update` | Check now and stage an update |
+| `spacelibre-gateway --auto-update-off` | Stop background downloads |
+| `spacelibre-gateway --auto-update-on` | Resume background downloads |
+
+To troubleshoot a cached release, set `SPACELIBRE_DISABLE_UPDATES=1` temporarily in the process environment and launch from the original installation. This skips cache activation and network checks. Unix root and processes with mismatched real and effective users skip user-directory updates. The filesystem must allow execution.
+
+| OS | Cache |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\spacelibre\updates-v1\windows-x64` |
+| Linux | `$XDG_DATA_HOME/spacelibre/updates-v1/linux-amd64` or `~/.local/share/spacelibre/updates-v1/linux-amd64` |
+| macOS | `~/Library/Application Support/spacelibre/updates-v1/macos-universal` |
+
+To remove a cached version, stop the gateway and all clients first, then move the specific `vVERSION` directory elsewhere. Disable background downloads to stay on an earlier version. This does not roll back data formats. The updater normally keeps two verified cached versions and the original installation. Vaults live separately. Check for other users of the same account's cache before removing it after uninstalling. Check GitHub HTTPS access, disk space and permissions on failure. Keep certificate verification enabled.
+
+## GitHub release events
+
+The [update workflow](https://github.com/spacelibres/spacelibre-termius/blob/main/.github/workflows/update.yml) uses the [release.published event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release) for public stable releases. No inbound client port or external webhook server is needed. Clients poll the [signed Latest manifest](https://github.com/spacelibres/spacelibre-termius/releases/latest/download/spacelibre-update-v1.json). If a direct request fails they retry through the GitHub Releases API by asset ID with the same signature and digest checks.
+
+### Publish downloads and updates together
+
+The release page lists direct downloads for every platform, both Windows SHA-256 digests and update instructions in English and Chinese. Release notes are drawn from the newest entry in each changelog. The two guides in the release notes refer to that tag.
+
+Push the commit and annotated tag first. An authorized maintainer with the original update key runs `npm run publish:update` in a clean full clone on Windows with Node.js 24, PowerShell 7, system tar and authenticated GitHub CLI.
+
+1. The [publisher](https://github.com/spacelibres/spacelibre-termius/blob/main/scripts/release-update.mjs) checks HEAD, remote main, tag, history, documentation and a version above Latest. The workflow checks out the event commit with full history. The publisher waits up to 60 minutes for a successful tag build, downloads five archives in parallel and verifies provenance and SHA-256. Each download has 15 minutes. It reads verified ZIPs from `output/channel-VERSION` and rejects missing or duplicate members. Before a draft exists, rerun after a network failure to reuse matching archives. Use `node scripts/release-update.mjs` to prepare only.
+2. Both Windows files come from one build. `node scripts/build-updates.mjs --windows-unsigned` checks setup version, description and signature state. It creates three desktop updates using the [fixed file list](https://github.com/spacelibres/spacelibre-termius/blob/main/updates/files.json). The signed manifest binds the setup EXE, portable ZIP, DEB, PKG, Android preview, iOS simulator and all three update payloads. Historical `in-app-only` releases exclude both Windows downloads. Leave their attachments intact.
+3. Upload these nine assets plus `.signed` and the identical `spacelibre-update-v1.json` to the draft. Check all 11 names, byte counts, [GitHub digests](https://docs.github.com/en/rest/releases/assets), version and signature before promoting to Latest. Investigate incomplete drafts. The script does not overwrite releases.
+4. Check [Latest](https://github.com/spacelibres/spacelibre-termius/releases/latest) and the [event workflow](https://github.com/spacelibres/spacelibre-termius/actions/workflows/update.yml). Set `SPACELIBRE_TEST_PUBLISHED_UPDATE=1` and run `cargo test --release --locked --bin spacelibre-termius published_channel` for a temporary-cache download and startup probe. From an older gateway run `spacelibre-gateway --check-update` and `spacelibre-gateway --version` through the same entry point.
+
+### Publisher-signed Windows release
+
+Build the [signed files](https://github.com/spacelibres/spacelibre-termius/wiki/Windows-signing). Place verified DEB and PKG files from the same tag in `output`. Run `node scripts/build-updates.mjs` without arguments to check publisher and timestamp and include setup, portable ZIP and migration helper. Upload these, the three updates and signature to a draft, check and publish as Latest. The event workflow adds a missing manifest or verifies an existing one byte for byte. Repeat the acceptance checks above.
+
+Clients pin the public key, repository, platform, version format, paths and size limits. Each file must match SHA-256. Both programs are probed before promoting the temporary directory. The next launch rechecks cached files and skips damaged versions. Updates neither read nor upload vault contents.
+
+The public key is `updates/public-key.txt`. The private key is protected with [DPAPI CurrentUser](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.dataprotectionscope) at `%LOCALAPPDATA%\spacelibre\release-keys\spacelibre-ssh-v1.dpapi`. Protect the publishing account and recovery material. Copying the file alone may not recover it. Never reinitialize an existing channel. Key rotation needs a transition signed by the previous key so older clients retain a trusted path.

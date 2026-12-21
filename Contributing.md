@@ -1,0 +1,57 @@
+# Contributor and release guide
+
+**English** · [简体中文](https://github.com/spacelibres/spacelibre-termius/wiki/Contributing-zh-CN) · [Wiki](https://github.com/spacelibres/spacelibre-termius/wiki) · [Downloads](https://github.com/spacelibres/spacelibre-termius/releases/latest)
+
+Check `git status -sb` and `node scripts/version.mjs` before work. Each small, verified milestone gets a single commit, patch increment and annotated tag. Follow the [repository rules](https://github.com/spacelibres/spacelibre-termius/wiki/Repository-rules).
+
+## Documentation by module
+
+| Changed area | Update both languages of at least one listed guide |
+| --- | --- |
+| Desktop Rust, UI, branding, locales and desktop tests | [Features](https://github.com/spacelibres/spacelibre-termius/wiki/Feature-coverage) or [README](https://github.com/spacelibres/spacelibre-termius/wiki/Desktop-guide) |
+| Gateway, browser, WASM and gateway tests | [Web](https://github.com/spacelibres/spacelibre-termius/wiki/Web-gateway) |
+| Android, iOS, launchers and mobile tests | [Web](https://github.com/spacelibres/spacelibre-termius/wiki/Web-gateway) or [features](https://github.com/spacelibres/spacelibre-termius/wiki/Feature-coverage) |
+| Update engine, migration, update UI, release archives or publishing | [Updates](https://github.com/spacelibres/spacelibre-termius/wiki/Updates) |
+| Windows packaging, runtime or signing | [Signing](https://github.com/spacelibres/spacelibre-termius/wiki/Windows-signing) or [README](https://github.com/spacelibres/spacelibre-termius/wiki/Desktop-guide) |
+| Hooks, documentation checks, versioning or verification scripts | This guide or [rules](https://github.com/spacelibres/spacelibre-termius/wiki/Repository-rules) |
+| Dependencies, other packaging, builds or unmapped files | [README](https://github.com/spacelibres/spacelibre-termius/wiki/Desktop-guide) or this guide |
+
+Pure patch substitutions in version files do not require dependency notes. Document entry points, defaults, examples, failure handling, platform limits and evidence. For a new command update Rust `USAGE`, dispatch, web documentation and tests. Extend the [mapping](https://github.com/spacelibres/spacelibre-termius/blob/main/scripts/docs.mjs) for new directories. Keep the default English file and its `.zh-CN.md` counterpart together. The wiki uses the same sources.
+
+## Setup
+
+In a full clone, run `npm ci`. The prepare lifecycle sets local `core.hooksPath=.githooks`. With dependencies installed or scripts disabled, run `npm run prepare` explicitly. Check with `git config --local --get core.hooksPath`. If custom hooks exist, merge their behavior before initialization instead of replacing them.
+
+## Commit sequence
+
+1. Review the baseline, implement and run focused tests. Update the documents above in English and Chinese.
+2. Prepend one `## [0.0.N] - YYYY-MM-DD` entry to each [changelog](https://github.com/spacelibres/spacelibre-termius/wiki/Changelog), dated in Beijing. Increment the last component once. Include changes and a list of results and limits under `### Verification` in English and `### 验证` in Chinese. Preserve earlier entries.
+3. From the root, build frontend resources before checking Rust and regenerate both [references](https://github.com/spacelibres/spacelibre-termius/wiki/Command-reference).
+
+```sh
+node scripts/version.mjs --bump
+npm run build
+cargo check
+cargo check --manifest-path web/Cargo.toml
+npm run docs:sync
+npm run docs:check
+npm run test:docs
+```
+
+4. Install the [test dependencies](https://github.com/spacelibres/spacelibre-termius/wiki/Desktop-guide#build-and-verify). Run `./scripts/verify.ps1 -Release -Pending` on Windows and `./scripts/installer.ps1 -Smoke` for packaging changes. Record actual outcomes. Ordinary test outputs go to `output/unsigned`.
+5. Use `git add --` with explicit paths, `git diff --cached` and `npm run docs:staged`. Hooks check whitespace and the staged snapshot. Restage fixes before committing.
+6. Use `v0.0.N description` as the subject and `git tag -a v0.0.N -m "release description"` on the same commit. Run `node scripts/history.mjs` and `npm run docs:history`. With authorization, push via `git push --atomic origin main --follow-tags`.
+
+## Wiki publication
+
+Run `npm run docs:wiki` to validate the working copy and render English and Chinese pages, sidebar and footer in `output/wiki-pages`. The command makes no network changes. For an authorized update, clone [the wiki](https://github.com/spacelibres/spacelibre-termius/wiki) from `https://github.com/spacelibres/spacelibre-termius.wiki.git` or fast-forward your existing wiki checkout. Compare generated pages with the current files, preserve independent edits, and commit the reviewed pages to the wiki repository. Use a normal push. Verify both home pages and their links after publication. The wiki is versioned separately from application code.
+
+## Release verification
+
+Check documentation and platform jobs. Run `node tests/update-channel.mjs` on Windows. With authorization and the original key use `npm run publish:update`. Confirm setup, portable ZIP, publisher status and SHA-256. See [signing](https://github.com/spacelibres/spacelibre-termius/wiki/Windows-signing) for the trusted publisher path and [updates](https://github.com/spacelibres/spacelibre-termius/wiki/Updates) for Latest, workflow, signed manifest, download, probe and restart checks. Record blockers and the last available version when publication fails.
+
+## What checks cover
+
+Checks compare versions, both changelogs, language links, generated references, commands, local links and headings, configuration variables, update interval and legacy version list. The staged comparison requires meaningful module documentation. Review behavior, wording and platform claims manually.
+
+History checks follow first parents after v0.0.30 and use the full Git history and annotated tags. Check out the event SHA with `fetch-depth: 0` in CI to preserve the tag object. Older reference formats retain their version check. Do not run old scripts on a signing host. Compare tag object and commit with `git ls-remote`.

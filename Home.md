@@ -1,15 +1,28 @@
-# spacelibre SSH
+# spacelibre SSH documentation
 
-[Download the latest release](https://github.com/spacelibres/spacelibre-termius/releases/latest) · [Project documentation](https://github.com/spacelibres/spacelibre-termius#readme) · [Report an issue](https://github.com/spacelibres/spacelibre-termius/issues)
+**English** · [简体中文](https://github.com/spacelibres/spacelibre-termius/wiki/Home-zh-CN)
 
-Connect to an SSH server, split a terminal into panes, or transfer files over SFTP. The desktop client runs on Windows, macOS and Linux. A self-hosted gateway supports shared sessions in a browser.
+Connect over SSH, split terminals into panes and transfer files with SFTP on Windows, macOS and Linux. A self-hosted gateway also supports shared sessions in a browser.
 
-For a first installation on Windows, choose the x64 setup EXE or the portable ZIP. Windows builds currently lack a verified publisher signature. Leave SmartScreen enabled. Existing clients can check for updates in Settings.
+## Quick start
 
-## 中文使用指南
+1. [Download the latest release](https://github.com/spacelibres/spacelibre-termius/releases/latest). On Windows, choose the x64 setup EXE or extract the portable ZIP. Choose the DEB on Linux or PKG on macOS. Leave `.update` files to the built-in updater.
+2. Enter `user@host:22` in Quick Connect. Confirm the host fingerprint independently with the server administrator before accepting it.
+3. Open the SFTP panel to transfer files. For browser access, set up the HTTPS gateway first.
 
-[下载最新版本](https://github.com/spacelibres/spacelibre-termius/releases/latest) · [项目文档](https://github.com/spacelibres/spacelibre-termius#readme) · [反馈问题](https://github.com/spacelibres/spacelibre-termius/issues)
+Windows downloads currently lack an Authenticode publisher signature. Keep SmartScreen enabled. The macOS package is not notarized. Android is a preview and the iOS archive targets the Apple Silicon simulator only.
 
-在 Windows、macOS 或 Linux 上使用 SSH、分屏终端和 SFTP 文件传输，也可以通过自托管网关在浏览器中共享终端。
+## Guides
 
-Windows 首次安装请选择 x64 安装包或便携 ZIP。当前版本没有 Windows 发布者签名，请保留 SmartScreen 防护。已有客户端可进入设置检查更新。
+- [Install and connect](https://github.com/spacelibres/spacelibre-termius/wiki/Desktop-guide)
+- [Features and limits](https://github.com/spacelibres/spacelibre-termius/wiki/Feature-coverage)
+- [Troubleshooting](https://github.com/spacelibres/spacelibre-termius/wiki/Troubleshooting)
+- [Web and mobile](https://github.com/spacelibres/spacelibre-termius/wiki/Web-gateway)
+- [In-app updates](https://github.com/spacelibres/spacelibre-termius/wiki/Updates)
+- [Windows signing](https://github.com/spacelibres/spacelibre-termius/wiki/Windows-signing)
+- [Commands and API](https://github.com/spacelibres/spacelibre-termius/wiki/Command-reference)
+- [Contributing](https://github.com/spacelibres/spacelibre-termius/wiki/Contributing)
+- [Repository rules](https://github.com/spacelibres/spacelibre-termius/wiki/Repository-rules)
+- [Changelog](https://github.com/spacelibres/spacelibre-termius/wiki/Changelog)
+
+Source [v0.0.37](https://github.com/spacelibres/spacelibre-termius/tree/v0.0.37) · [Report an issue](https://github.com/spacelibres/spacelibre-termius/issues). Include the OS and version. Remove host details, credentials and private logs.

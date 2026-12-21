@@ -1,0 +1,306 @@
+# Changelog
+
+**English** · [简体中文](https://github.com/spacelibres/spacelibre-termius/wiki/Changelog-zh-CN) · [Wiki](https://github.com/spacelibres/spacelibre-termius/wiki) · [Downloads](https://github.com/spacelibres/spacelibre-termius/releases/latest)
+
+Each verified milestone increments the patch by one. Dates use Beijing time. The Chinese archive retains the original release notes. English entries summarize the same versions, changes and verification limits.
+
+## [0.0.37] - 2026-12-21
+
+### English and Chinese documentation
+
+- Make English the default for the README, guides, command reference and release notes. Provide Chinese counterparts with language links, a bilingual project wiki and troubleshooting guides.
+- Generate both references from source, check paired documentation in Git and ship both languages inside the existing manual files. Preserve all previous Chinese changelog entries.
+- Link directly to each platform download from the bilingual release notes. Keep Windows installer and portable checksums visible.
+
+### Verification
+
+- Checked both changelogs, the bundled guides and 22 generated wiki pages. The Git hook rejected missing language links, one-sided documentation edits and conflicting release dates.
+- Full Windows release checks passed, including Rust, 23 locales, WebAssembly, shared sessions, the mobile web launcher and update validation. A clean Windows installation, desktop and gateway startup and uninstall passed. Native mobile devices, macOS and Linux desktops and live external services were not tested locally.
+
+## [0.0.36] - 2026-12-21
+
+- Publish Windows setup and portable links with SHA-256 alongside existing updates and other platforms. Both files come from the same tag. The new windows-unsigned manifest covers all 11 attachments. SFTP copies now wait for both remote handles to close before reporting success.
+
+### Verification
+
+- Windows channel tests covered all three release formats, draft validation, missing and duplicate files, digest mismatches and both downloads from the v0.0.35 archive. Delayed SFTP close reproduced the failure, then passed three runs after the fix. Full checks, runtime imports, isolated install and uninstall passed. No production publisher certificate was available.
+
+## [0.0.35] - 2026-12-21
+
+- Add draggable dividers, focus and restore, duplication, workspace templates, inherited proxies and explicit direct access. Preserve grouping and identity while editing. Add panel drag and streamed server-to-server SFTP with batch controls, verified resume, prompt and manual marks, whole-word and case-sensitive search, and multiline paste confirmation.
+
+### Verification
+
+- Chrome covered 390 strings, 23 locales, RTL, dark labels, small windows, palettes and simulated interactions. Two OpenSSH sessions on one Windows fixture tested copying and conflicts. Rust, WASM, mobile entry, installer and v0.0.29 to v0.0.34 gateway checks passed. Separate hosts, OS file drag and hardware coverage remained open.
+
+## [0.0.34] - 2026-12-21
+
+- Restart a verified desktop when idle. Postpone while sessions, SFTP, unsaved work or dialogs are open. Localize the behavior in 22 languages and 23 locales. Older desktops still require one manual relaunch.
+
+### Verification
+
+- Windows checked the lock handoff and update integrity. Browser tests exercised restart conditions. External devices remained untested.
+
+## [0.0.33] - 2026-12-21
+
+- Read verified GitHub Actions ZIP archives from disk, reject invalid or duplicate members and reuse only matching archives. Deliver gateway help, documentation checks and updater corrections since v0.0.29.
+
+### Verification
+
+- All seven v0.0.32 jobs passed but archive extraction prevented publishing. Windows channel tests covered disk input, digest and cache behavior.
+
+## [0.0.32] - 2026-12-21
+
+- Restore the upgrade path from v0.0.29 and preserve annotated tags in CI by checking out the event commit.
+
+### Verification
+
+- The remote v0.0.31 tag and commit were checked. Documentation tests covered all three workflows that verify history.
+
+## [0.0.31] - 2026-12-21
+
+- Allow Ed25519-verified in-app updates without a Windows publisher certificate. Standalone Windows downloads still required a trusted signature at this stage. Correct platform and SAML documentation and add repository rules, guide checks and hooks.
+
+### Verification
+
+- An isolated repository exercised valid and invalid commits. Desktop, gateway, WASM, mobile and Windows packaging checks ran locally. Behavior and external service claims still require human review.
+
+## [0.0.30] - 2026-12-21
+
+- Introduce Authenticode signing and timestamp checks. Separate unsigned test builds from the signed release path.
+
+### Verification
+
+- Windows SDK signed samples and unsigned v0.0.29 files exercised publisher checks. Existing historical downloads remained unsigned. Public signing needs an approved identity.
+
+## [0.0.29] - 2026-12-21
+
+- Add the GitHub release event and Ed25519 update channel for Windows x64, Linux amd64 and universal macOS. Add automatic and manual checks, status and opt-out across 23 locales. Fall back to the Releases API for failed direct downloads.
+
+### Verification
+
+- Clients verify the manifest, sizes, digests and startup probes. Older installations need a one-time migration.
+
+## [0.0.28] - 2026-12-21
+
+- Introduce agent roles, priorities, queue assignment, follow-ups, close and reopen, response targets and optional overdue notifications. Preserve the previous reply. Agent permissions span a gateway.
+
+### Verification
+
+- Tests covered account isolation, claims, replies, reopening and overdue handling. Targets are operational settings without a contractual SLA.
+
+## [0.0.27] - 2026-12-21
+
+- Add per-account terminal AI using local Ollama or OpenAI. Send explicitly reviewed drafts only and never execute responses automatically. Remote providers may charge fees.
+
+### Verification
+
+- A simulated local model exercised visibility, submission, plain-text output and quota behavior.
+
+## [0.0.26] - 2026-12-21
+
+- Add a built-in SAML 2.0 service provider using locally provisioned IdP metadata. Keep account mapping and TOTP.
+
+### Verification
+
+- Temporary certificates and a local IdP exercised signed login and invalid responses. Enterprise tenants were not tested.
+
+## [0.0.25] - 2026-12-21
+
+- Add Stripe customer portals, signed subscription events, renewal, expiration and reconciliation. Run billing-sync once for existing subscriptions.
+
+### Verification
+
+- Local signed events covered expiration, invalid secrets, test versus live mode, subscription mismatches and ordering. No production checkout was used.
+
+## [0.0.24] - 2026-12-21
+
+- Add planned and scheduled inventory updates for AWS, DigitalOcean, Azure and Google Cloud. Extend Vanta with OAuth, pagination, failing resources, evidence drafts and submission.
+
+### Verification
+
+- Snapshot and fixture tests covered changed addresses, manual grants, revocation, pagination and evidence files. No live tenant acceptance.
+
+## [0.0.23] - 2026-12-21
+
+- Align Android emulator and CLI virtual device paths. Include the mobile-to-gateway HTTPS login test in release verification.
+
+### Verification
+
+- The isolated HTTPS check covers the browser entry, WSS and vault access.
+
+## [0.0.22] - 2026-12-21
+
+- Add Android 10+ preview and Apple Silicon iOS simulator packages, a gateway address screen, navigation restrictions, disconnect controls and touch keys. Load six official SVG variants from the gateway origin.
+
+### Verification
+
+- Temporary Android signing can require a reinstall. The simulator package cannot run on a physical iPhone.
+
+## [0.0.21] - 2026-12-21
+
+- Add DigitalOcean grants, EC2 import, Vanta checks, local AI, optional Stripe checkout, subscription synchronization, access expiry and support tickets. Improve mobile browser layout, keyboard handling and home screen icons.
+
+### Verification
+
+- Fixtures covered addresses, pricing, account and cancellation states. External cloud, Vanta, Stripe and production SAML tenants were not tested.
+
+## [0.0.20] - 2026-12-21
+
+- Add encrypted personal and team browser vaults, manual log sharing, shared SSH viewing and input with matching grants, TOTP, trusted proxy identity, domain policies, JSONL audit and inventory APIs.
+
+### Verification
+
+- Temporary users and loopback SSH tested multi-browser synchronization, incorrect keys, write conflicts, access and collaboration.
+
+## [0.0.19] - 2026-12-20
+
+- Wait for WebView2 startup during Windows packaging and install the runtime on CI hosts where it is absent.
+
+### Verification
+
+- Local isolated installation, runtime and uninstall checks were repeated.
+
+## [0.0.18] - 2026-12-20
+
+- Link the Windows desktop and gateway Visual C++ runtime statically. Inspect imports while building setup and portable packages.
+
+### Verification
+
+- Compared with v0.0.17 and checked the new installer, uninstaller and programs.
+
+## [0.0.17] - 2026-12-20
+
+- Add a Rust WASM browser client and embedded WebSocket gateway with bilingual administration, accounts, tokens and per-target grants. Bundle the gateway for Windows, Ubuntu and macOS.
+
+### Verification
+
+- Chrome and local OpenSSH fixtures exercised the gateway. Keep Windows isolated install and uninstall tests. Browser access is limited to gateway-supported authentication.
+
+## [0.0.16] - 2026-12-20
+
+- Honor CARGO_TARGET_DIR in Windows validation and packaging. Fix the macOS lipo command so app paths are read as inputs.
+
+### Verification
+
+- Reviewed native build logs and repeated Windows and platform packaging checks.
+
+## [0.0.15] - 2026-12-20
+
+- Fix first-time host verification for saved passwords in SSH, SFTP and forwarding. Never silently trust unknown keys, erase existing records or put passwords in command arguments.
+
+### Verification
+
+- Temporary ED25519 identities and isolated known-host files tested first contact, rejection, reconnection and changed keys.
+
+## [0.0.14] - 2026-12-20
+
+- Port the native desktop to Linux and macOS, add system shell support, protect Unix vaults with XChaCha20-Poly1305 and OS key stores, and package Windows setup, DEB and macOS builds.
+
+### Verification
+
+- Ran Windows desktop, browser, loopback and isolated installation tests. Native Unix interaction needed further checks.
+
+## [0.0.13] - 2026-12-20
+
+- Correct Windows Hello controls, deletion prompts and related wording across 19 dictionaries. Keep 22 languages and 23 locales.
+
+### Verification
+
+- Added checks for eight pairs of easily confused actions. Some long translations still need review.
+
+## [0.0.12] - 2026-12-20
+
+- Add bidirectional tests for local, remote and dynamic SOCKS5 forwarding and exercise the compiled proxy helper from OpenSSH.
+
+### Verification
+
+- IPv4 loopback tested. Cross-network and long-running scenarios remained open.
+
+## [0.0.11] - 2026-12-20
+
+- Display, copy and search SHA256 fingerprints from the default OpenSSH known-host file. Preserve hashed names and trust markers in a read-only view.
+
+### Verification
+
+- Compared generated Ed25519 fingerprints against Windows ssh-keygen. Tested lookup, clipboard and revocation markers at 800×540.
+
+## [0.0.10] - 2026-12-20
+
+- Resume an individual SFTP transfer after verifying the shorter nonempty destination prefix. Add prompts for 23 locales and fix multilingual dialog checks.
+
+### Verification
+
+- Loopback uploads and downloads resumed in the middle of multibyte text. Resume rereads existing bytes without a distributed lock.
+
+## [0.0.9] - 2026-12-20
+
+- Add multi-select SFTP queues, select all regular files, pause, resume, cancellation and batch isolation. Expand each dictionary to 362 entries.
+
+### Verification
+
+- Byte-stream and Windows tests covered controls. Simulated queues handled individual failures, cancellation and subsequent downloads.
+
+## [0.0.8] - 2026-12-20
+
+- Add 22 interface languages with 23 locales including both Chinese variants. Ship 353 offline strings and load dictionaries on demand.
+
+### Verification
+
+- Tested placeholders, switching, reload and two viewport sizes. Local machine-assisted translations need further native-language review.
+
+## [0.0.7] - 2026-12-20
+
+- Document Windows feature coverage, builds and verification levels. Check each commit against Cargo, npm, locks, tags and changelog.
+
+### Verification
+
+- Built from an independent checkout with spaces in its path. Local Windows x64 artifacts were unsigned.
+
+## [0.0.6] - 2026-12-20
+
+- Add opt-in Windows Hello verification on launch and manual lock. DPAPI continues to protect local files.
+
+### Verification
+
+- Rust tests covered failed and successful verification, relocking and settings changes. Real hardware requires manual testing.
+
+## [0.0.5] - 2026-12-20
+
+- Add command entry via Ctrl + Shift + P, Tab completion and manually archived terminal scrollback with searching and bookmarks.
+
+### Verification
+
+- Browser tests covered command saving, completion, simulated output, archive and viewing.
+
+## [0.0.4] - 2026-12-20
+
+- Add unauthenticated HTTP CONNECT and SOCKS5 proxy support for SSH, SFTP and tunnels. Add optional Windows credential entry and DPAPI password protection.
+
+### Verification
+
+- Windows OpenSSH invoked the compiled helper. Negotiation and SSH banner boundaries were checked. Native credential dialogs remained a manual check.
+
+## [0.0.3] - 2026-12-20
+
+- Introduce SFTP panels, uploads, downloads, directory operations, rename, permissions, deletion and UTF-8 editing. Reject overwrite and require original-text checks and POSIX replacement.
+
+### Verification
+
+- Eight Rust tests passed. Loopback and browser fixtures checked transfer and editing behavior. Interactive password prompts required manual testing.
+
+## [0.0.2] - 2026-12-20
+
+- Launch the Windows desktop with an offline WebView2 interface, six palettes, hosts, groups, identities, key generation, configuration import, tabs, splits, workspaces, broadcast, snippets and forwarding. Password persistence is off by default.
+
+### Verification
+
+- Isolated WebView2 startup and interface checks ran. SFTP panels arrived later.
+
+## [0.0.1] - 2026-12-20
+
+- Start the Rust Windows core from 0.0.0. Add ConPTY sessions, input and resize, SSH options, jump chains, keys, certificates, agent and X11 forwarding, keepalives, environment, startup commands and local DPAPI protection.
+
+### Verification
+
+- Six library tests passed. No desktop entry, real serial device or external server was used.
