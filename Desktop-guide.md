@@ -6,6 +6,8 @@ Manage SSH connections, keep several terminals visible and copy files between se
 
 [Install](#installation) · [First connection](#first-connection) · [Web and mobile](https://github.com/spacelibres/spacelibre-termius/wiki/Web-gateway) · [Troubleshooting](https://github.com/spacelibres/spacelibre-termius/wiki/Troubleshooting) · [Feature coverage](https://github.com/spacelibres/spacelibre-termius/wiki/Feature-coverage) · [Command reference](https://github.com/spacelibres/spacelibre-termius/wiki/Command-reference) · [Changelog](https://github.com/spacelibres/spacelibre-termius/wiki/Changelog)
 
+Administrators can [bind a dedicated SSH key](https://github.com/spacelibres/spacelibre-termius/wiki/Web-gateway#managed-ssh-identities) to a manual gateway grant with a verified host key. The browser cannot choose a key path. Interactive SSH remains the default.
+
 ## Local MCP tools
 
 The native gateway includes an MCP server and client. Run `spacelibre-gateway --ssh-info` to check the installed SSH engine. See [MCP setup](https://github.com/spacelibres/spacelibre-termius/wiki/Web-gateway) for an account-free stdio server, opt-in host inventory and client commands. Desktop settings offer the same diagnostics. [Transfer controls](https://github.com/spacelibres/spacelibre-termius/wiki/Feature-coverage) include optional byte comparison and a second check before publishing remote edits.
