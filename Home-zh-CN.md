@@ -25,4 +25,4 @@ Windows 下载文件目前没有 Authenticode 发布者签名。请保留 SmartS
 - [项目规则](https://github.com/spacelibres/spacelibre-termius/wiki/Repository-rules-zh-CN)
 - [变更日志](https://github.com/spacelibres/spacelibre-termius/wiki/Changelog-zh-CN)
 
-对应源码 [v0.0.50](https://github.com/spacelibres/spacelibre-termius/tree/v0.0.50) · [反馈问题](https://github.com/spacelibres/spacelibre-termius/issues)。请附上系统和版本，移除主机地址、凭据和私人日志。
+对应源码 [v0.0.51](https://github.com/spacelibres/spacelibre-termius/tree/v0.0.51) · [反馈问题](https://github.com/spacelibres/spacelibre-termius/issues)。请附上系统和版本，移除主机地址、凭据和私人日志。
